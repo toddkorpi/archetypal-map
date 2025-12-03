@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Archetypal Systems Map</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React & ReactDOM (UMD) -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+  <!-- Babel for in-browser JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      background: #0f172a;
+      height: 100vh;
+      overflow: hidden;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root" class="w-full h-full"></div>
+
+  <script type="text/babel">
+
+    const { useState } = React;
+
+    function ArchetypalSystemsMap() {
+      const [selected, setSelected] = useState(null);
+      const [hovered, setHovered] = useState(null);
+
+      const archetypes = {
+        moses: {
+          name: "Moses",
+          subtitle: "Calling & Vision",
+          position: "top",
+          ring: "inner",
+          symbol: "⛰️",
+          color: "from-amber-500 to-orange-600",
+          modern: "Vision Pastor / Senior Leader",
+          sign: "Calling and Burden",
+          shadow: "Cult of personality",
+          motivation: "Charismatic, driven, resilient, mission-focused",
+          risk: "Isolation, pride, burnout, centralized power",
+          restoration: "Spiritual direction, sabbatical rhythms, shared preaching teams"
+        },
+        aaron: {
+          name: "Aaron",
+          subtitle: "Structure & Stewardship",
+          position: "bottom-left",
+          ring: "inner",
+          symbol: "⚖️",
+          color: "from-blue-500 to-indigo-600",
+          modern: "Executive Pastor / Chief of Staff",
+          sign: "Structure and Support",
+          shadow: "Institutionalism",
+          motivation: "Loyal, dependable, detail-oriented, people-first",
+          risk: "Avoids conflict, enables dysfunction, 'yes-man' culture",
+          restoration: "Courageous conversations, co-leading with prophetic voices"
+        },
+        miriam: {
+          name: "Miriam",
+          subtitle: "Voice & Beauty",
+          position: "bottom-right",
+          ring: "inner",
+          symbol: "🎵",
+          color: "from-purple-500 to-pink-600",
+          modern: "Worship / Communications Pastor",
+          sign: "Voice and Beauty",
+          shadow: "Loss of prophetic imagination",
+          motivation: "Passionate, expressive, emotionally intuitive, justice-oriented",
+          risk: "Cynicism, jealousy, marginalization of prophetic voices",
+          restoration: "Restore prophetic councils, integrate worship with justice and lament"
+        },
+        jethro: {
+          name: "Jethro",
+          subtitle: "Wisdom & Order",
+          position: "left",
+          ring: "middle",
+          symbol: "🕯️",
+          color: "from-emerald-500 to-teal-600",
+          modern: "Coach / Elder / Spiritual Director",
+          sign: "Wisdom and Order",
+          shadow: "Youth without guidance",
+          motivation: "Wise, reflective, discerning, patient, emotionally grounded",
+          risk: "Nostalgic, resistant to change, disengaged",
+          restoration: "Intergenerational mentoring, active listening to next generation"
+        },
+        hur: {
+          name: "Hur",
+          subtitle: "Integrity & Steadfastness",
+          position: "top-left",
+          ring: "middle",
+          symbol: "🙏",
+          color: "from-slate-500 to-gray-700",
+          modern: "Ethics Board / Prayer Pastor / HR",
+          sign: "Integrity and Steadfastness",
+          shadow: "Pharisaical culture",
+          motivation: "Dependable, conscientious, protective, high integrity",
+          risk: "Rigid, judgmental, moral policing without restoration",
+          restoration: "Restore pastoral gentleness, train in restorative justice"
+        },
+        zipporah: {
+          name: "Zipporah",
+          subtitle: "Intimacy & Correction",
+          position: "top-right",
+          ring: "middle",
+          symbol: "🔪",
+          color: "from-rose-500 to-red-600",
+          modern: "Spiritual Formation / Counseling",
+          sign: "Intimacy and Correction",
+          shadow: "Unrepentant power",
+          motivation: "Perceptive, nurturing, quietly bold, spiritually discerning",
+          risk: "Withdraws when dismissed, loss of prophetic correction",
+          restoration: "Create safe reporting structures, normalize pastoral confrontation as love"
+        },
+        seventy: {
+          name: "Seventy Elders",
+          subtitle: "Community & Consensus",
+          position: "bottom",
+          ring: "outer",
+          symbol: "⭕",
+          color: "from-cyan-500 to-blue-600",
+          modern: "Elder Boards / Executive Teams",
+          sign: "Community and Consensus",
+          shadow: "Bureaucratic stagnation",
+          motivation: "Collaborative, diplomatic, team-oriented, consensus-seeking",
+          risk: "Groupthink, indecision, committee paralysis",
+          restoration: "Spirit-led governance, defined authority lines, empower creative dissent"
+        },
+        joshua: {
+          name: "Joshua",
+          subtitle: "Continuity & Courage",
+          position: "right",
+          ring: "outer",
+          symbol: "⚔️",
+          color: "from-orange-500 to-amber-600",
+          modern: "NextGen Leader / Church Planter",
+          sign: "Continuity and Courage",
+          shadow: "Replicated dysfunction",
+          motivation: "Driven, bold, strategic, loyal, growth-oriented",
+          risk: "Insecurity, imitation of predecessor, rapid expansion without depth",
+          restoration: "Mentorship in identity over image, slow transitions"
+        }
+      };
+
+      const positions = {
+        inner: {
+          top: { x: 50, y: 20 },
+          "bottom-left": { x: 30, y: 45 },
+          "bottom-right": { x: 70, y: 45 }
+        },
+        middle: {
+          left: { x: 18, y: 50 },
+          "top-left": { x: 28, y: 28 },
+          "top-right": { x: 72, y: 28 }
+        },
+        outer: {
+          bottom: { x: 50, y: 82 },
+          right: { x: 85, y: 50 }
+        }
+      };
+
+      const getPos = (a) => positions[a.ring][a.position];
+
+      return (
+        <div className="w-full h-full flex items-center justify-center p-4">
+          <div className="relative w-full max-w-5xl aspect-square">
+
+            {/* SVG */}
+            <svg viewBox="0 0 100 100" className="w-full h-full">
+              <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(99,102,241,.2)" strokeWidth="0.3" />
+              <circle cx="50" cy="50" r="32" fill="none" stroke="rgba(139,92,246,.3)" strokeWidth="0.3" />
+              <circle cx="50" cy="50" r="20" fill="none" stroke="rgba(168,85,247,.4)" strokeWidth="0.3" />
+
+              <circle cx="50" cy="50" r="8" fill="#f59e0b" />
+
+              {/* Lines */}
+              <line x1="50" y1="50" x2="50" y2="20" stroke="rgba(251,191,36,.2)" strokeWidth="0.2" />
+              <line x1="50" y1="50" x2="30" y2="45" stroke="rgba(251,191,36,.2)" strokeWidth="0.2" />
+              <line x1="50" y1="50" x2="70" y2="45" stroke="rgba(251,191,36,.2)" strokeWidth="0.2" />
+              <line x1="50" y1="50" x2="18" y2="50" stroke="rgba(251,191,36,.2)" strokeWidth="0.2" />
+              <line x1="50" y1="50" x2="28" y2="28" stroke="rgba(251,191,36,.2)" strokeWidth="0.2" />
+              <line x1="50" y1="50" x2="72" y2="28" stroke="rgba(251,191,36,.2)" strokeWidth="0.2" />
+              <line x1="50" y1="50" x2="50" y2="82" stroke="rgba(251,191,36,.2)" strokeWidth="0.2" />
+              <line x1="50" y1="50" x2="85" y2="50" stroke="rgba(251,191,36,.2)" strokeWidth="0.2" />
+            </svg>
+
+            {/* Center label */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
+              <div className="text-amber-300 font-bold text-sm">The Presence</div>
+              <div className="text-amber-200 text-xs opacity-80">
+                "My Presence will go with you"
+              </div>
+            </div>
+
+            {/* Archetype buttons */}
+            {Object.entries(archetypes).map(([key, a]) => {
+              const pos = getPos(a);
+              const isOn = hovered === key || selected === key;
+
+              return (
+                <div
+                  key={key}
+                  onMouseEnter={() => setHovered(key)}
+                  onMouseLeave={() => setHovered(null)}
+                  onClick={() => setSelected(key)}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all"
+                  style={{
+                    left: `${pos.x}%`,
+                    top: `${pos.y}%`,
+                    transform: `translate(-50%, -50%) scale(${isOn ? 1.2 : 1})`
+                  }}
+                >
+                  <div className={`bg-gradient-to-br ${a.color} rounded-full p-3 text-xl shadow-xl`}>
+                    {a.symbol}
+                  </div>
+                  <div className="text-center mt-1 text-white text-sm">
+                    {a.name}
+                    <div className="text-white/70 text-xs">{a.subtitle}</div>
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Info Panel */}
+            {selected && (
+              <div className="absolute inset-0 bg-black/80 flex items-center justify-center p-4">
+                <div className="bg-slate-900 p-6 rounded-2xl max-w-lg max-h-[85vh] overflow-y-auto border border-white/10 shadow-xl">
+                  <div className="flex justify-between items-center mb-4">
+                    <h2 className="text-2xl font-bold text-white">
+                      {archetypes[selected].name}
+                    </h2>
+                    <button className="text-white" onClick={() => setSelected(null)}>
+                      ✖
+                    </button>
+                  </div>
+
+                  <div className="space-y-3 text-white/90 text-sm">
+                    <div>
+                      <h3 className="text-amber-300 font-semibold">Modern Role</h3>
+                      <p>{archetypes[selected].modern}</p>
+                    </div>
+
+                    <div>
+                      <h3 className="text-amber-300 font-semibold">Semiotic Sign</h3>
+                      <p>{archetypes[selected].sign}</p>
+                    </div>
+
+                    <div>
+                      <h3 className="text-red-400 font-semibold">Shadow</h3>
+                      <p>{archetypes[selected].shadow}</p>
+                    </div>
+
+                    <div>
+                      <h3 className="text-green-400 font-semibold">Motivation</h3>
+                      <p>{archetypes[selected].motivation}</p>
+                    </div>
+
+                    <div>
+                      <h3 className="text-orange-400 font-semibold">Risk</h3>
+                      <p>{archetypes[selected].risk}</p>
+                    </div>
+
+                    <div>
+                      <h3 className="text-blue-400 font-semibold">Restoration</h3>
+                      <p>{archetypes[selected].restoration}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<ArchetypalSystemsMap />);
+
+  </script>
+</body>
+</html>
